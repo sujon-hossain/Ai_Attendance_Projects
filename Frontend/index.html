@@ -1,0 +1,1131 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AttendAI — Smart Attendance Console</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0b0f19;
+      --surface: #111827;
+      --surface-2: #1a2234;
+      --border: #263147;
+      --text: #f3f4f6;
+      --text-muted: #94a3b8;
+      --primary: #6366f1;
+      --primary-hover: #4f46e5;
+      --primary-soft: rgba(99, 102, 241, 0.14);
+      --success: #10b981;
+      --success-soft: rgba(16, 185, 129, 0.14);
+      --warning: #f59e0b;
+      --warning-soft: rgba(245, 158, 11, 0.14);
+      --danger: #ef4444;
+      --danger-soft: rgba(239, 68, 68, 0.14);
+      --radius: 14px;
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.28);
+    }
+
+    html[data-theme="light"] {
+      --bg: #f4f6fb;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --shadow: 0 10px 25px rgba(15, 23, 42, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    /* Top Navbar */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: color-mix(in srgb, var(--surface) 88%, transparent);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 700;
+      font-size: 1.05rem;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #6366f1, #8b5cf6);
+      display: grid;
+      place-items: center;
+      color: #fff;
+      font-size: 1rem;
+      box-shadow: 0 4px 14px rgba(99, 102, 241, 0.35);
+    }
+
+    .brand small {
+      display: block;
+      font-size: 0.72rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      letter-spacing: 0.02em;
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 500;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text-muted);
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--warning);
+    }
+
+    .dot.online {
+      background: var(--success);
+      box-shadow: 0 0 0 3px var(--success-soft);
+    }
+
+    .dot.offline {
+      background: var(--danger);
+      box-shadow: 0 0 0 3px var(--danger-soft);
+    }
+
+    .icon-btn {
+      height: 34px;
+      width: 34px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      font-size: 0.95rem;
+      transition: all 0.15s ease;
+    }
+
+    .icon-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+
+    /* KPI Stats */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    @media (max-width: 960px) {
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (max-width: 520px) {
+      .stats-grid { grid-template-columns: 1fr; }
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .stat-label {
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 8px;
+    }
+
+    .stat-value {
+      font-size: 1.6rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .stat-sub {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    /* Workspace Grid */
+    .workspace {
+      display: grid;
+      grid-template-columns: 440px 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 1024px) {
+      .workspace { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .card-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .card-title {
+      font-size: 0.98rem;
+      font-weight: 600;
+    }
+
+    .card-body {
+      padding: 20px;
+    }
+
+    /* Camera Viewport */
+    .viewport {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      background: #05080f;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+
+    video,
+    .preview-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .preview-img {
+      display: none;
+    }
+
+    .cam-placeholder {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      color: #64748b;
+      font-size: 0.88rem;
+      text-align: center;
+      padding: 20px;
+    }
+
+    .cam-placeholder svg {
+      width: 40px;
+      height: 40px;
+      opacity: 0.6;
+    }
+
+    /* Viewfinder corners */
+    .reticle {
+      position: absolute;
+      inset: 14%;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.25s ease;
+    }
+
+    .reticle.active { opacity: 1; }
+
+    .reticle span {
+      position: absolute;
+      width: 24px;
+      height: 24px;
+      border: 2.5px solid #818cf8;
+    }
+
+    .reticle .tl { top: 0; left: 0; border-right: 0; border-bottom: 0; border-top-left-radius: 6px; }
+    .reticle .tr { top: 0; right: 0; border-left: 0; border-bottom: 0; border-top-right-radius: 6px; }
+    .reticle .bl { bottom: 0; left: 0; border-right: 0; border-top: 0; border-bottom-left-radius: 6px; }
+    .reticle .br { bottom: 0; right: 0; border-left: 0; border-top: 0; border-bottom-right-radius: 6px; }
+
+    .scan-line {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, #6366f1, transparent);
+      box-shadow: 0 0 12px #6366f1;
+      display: none;
+      animation: scanMove 1.4s ease-in-out infinite;
+    }
+
+    .scanning .scan-line { display: block; }
+
+    @keyframes scanMove {
+      0%, 100% { top: 10%; }
+      50% { top: 90%; }
+    }
+
+    canvas { display: none; }
+
+    /* Buttons */
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 10px 14px;
+      border-radius: 9px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.15s ease;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      background: var(--surface-2);
+      color: var(--text);
+      border-color: var(--border);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      border-color: var(--primary);
+    }
+
+    .btn-danger {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border-color: rgba(239, 68, 68, 0.25);
+    }
+
+    .btn-danger:hover:not(:disabled) {
+      background: var(--danger);
+      color: #fff;
+    }
+
+    .btn-sm {
+      padding: 6px 11px;
+      font-size: 0.8rem;
+      border-radius: 8px;
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    /* Dropzone */
+    .dropzone {
+      border: 1.5px dashed var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      text-align: center;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      background: var(--surface-2);
+    }
+
+    .dropzone:hover,
+    .dropzone.dragover {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      color: var(--text);
+    }
+
+    .dropzone input { display: none; }
+
+    /* Options Row */
+    .option-row {
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+    }
+
+    .toggle input {
+      accent-color: var(--primary);
+      width: 15px;
+      height: 15px;
+      cursor: pointer;
+    }
+
+    /* Table Toolbar */
+    .toolbar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .search-input {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: 0.84rem;
+      font-family: inherit;
+      width: 210px;
+      outline: none;
+    }
+
+    .search-input:focus {
+      border-color: var(--primary);
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+    }
+
+    th,
+    td {
+      text-align: left;
+      padding: 13px 16px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    th {
+      font-size: 0.74rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      background: var(--surface-2);
+    }
+
+    tbody tr:hover {
+      background: color-mix(in srgb, var(--surface-2) 60%, transparent);
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .person-cell {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .avatar {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: var(--primary-soft);
+      color: #818cf8;
+      display: grid;
+      place-items: center;
+      font-size: 0.76rem;
+      font-weight: 700;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+
+    .badge-ok {
+      background: var(--success-soft);
+      color: var(--success);
+    }
+
+    .badge-warn {
+      background: var(--warning-soft);
+      color: var(--warning);
+    }
+
+    .conf-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .conf-bar {
+      width: 58px;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--border);
+      overflow: hidden;
+    }
+
+    .conf-fill {
+      height: 100%;
+      background: var(--success);
+      border-radius: 999px;
+    }
+
+    .conf-fill.warn {
+      background: var(--warning);
+    }
+
+    .row-del {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 1rem;
+      padding: 4px 6px;
+      border-radius: 6px;
+    }
+
+    .row-del:hover {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 46px 20px;
+      color: var(--text-muted);
+    }
+
+    /* Toast */
+    .toast-container {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      z-index: 60;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .toast {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--primary);
+      color: var(--text);
+      padding: 12px 16px;
+      border-radius: 10px;
+      box-shadow: var(--shadow);
+      font-size: 0.86rem;
+      min-width: 260px;
+      max-width: 360px;
+      animation: slideIn 0.2s ease;
+    }
+
+    .toast.success { border-left-color: var(--success); }
+    .toast.error { border-left-color: var(--danger); }
+    .toast.warning { border-left-color: var(--warning); }
+
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+  <!-- Navbar -->
+  <nav class="navbar">
+    <div class="nav-inner">
+      <div class="brand">
+        <div class="brand-icon">AI</div>
+        <div>
+          AttendAI Console
+          <small>Computer Vision Attendance System</small>
+        </div>
+      </div>
+
+      <div class="nav-right">
+        <div class="status-pill" id="apiStatusPill">
+          <span class="dot" id="apiDot"></span>
+          <span id="apiStatusText">Checking API...</span>
+        </div>
+        <button class="icon-btn" id="themeBtn" title="Toggle light/dark mode">☀</button>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container">
+    <!-- KPI Row -->
+    <section class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">Scans Today</div>
+        <div class="stat-value" id="statToday">0</div>
+        <div class="stat-sub">Total verified entries</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Unique Attendees</div>
+        <div class="stat-value" id="statUnique">0</div>
+        <div class="stat-sub">Distinct individuals logged</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Avg. Confidence</div>
+        <div class="stat-value" id="statConf">—</div>
+        <div class="stat-sub">Model prediction score</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Last Check-In</div>
+        <div class="stat-value" id="statLast" style="font-size: 1.25rem;">—</div>
+        <div class="stat-sub" id="statLastName">Waiting for first scan</div>
+      </div>
+    </section>
+
+    <!-- Workspace -->
+    <section class="workspace">
+      <!-- Left: Scanner -->
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Live Recognition Scanner</h2>
+          <button class="btn btn-secondary btn-sm" id="flipCamBtn" style="display:none;">Flip Camera</button>
+        </div>
+
+        <div class="card-body">
+          <div class="viewport" id="viewport">
+            <div class="cam-placeholder" id="camPlaceholder">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <path d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14v-4z" />
+                <rect x="3" y="6" width="12" height="12" rx="2" />
+              </svg>
+              <span>Camera is off.<br />Start your webcam or upload an image below.</span>
+            </div>
+            <video id="video" autoplay playsinline muted></video>
+            <img id="previewImg" class="preview-img" alt="Captured preview" />
+            <div class="reticle" id="reticle">
+              <span class="tl"></span><span class="tr"></span>
+              <span class="bl"></span><span class="br"></span>
+            </div>
+            <div class="scan-line"></div>
+          </div>
+          <canvas id="canvas"></canvas>
+
+          <div class="btn-row">
+            <button class="btn btn-secondary" id="toggleCamBtn">Start Camera</button>
+            <button class="btn btn-primary" id="captureBtn" disabled>Scan & Mark</button>
+          </div>
+
+          <label class="dropzone" id="dropzone" for="fileInput">
+            <strong>Click to upload</strong> or drag & drop an image (JPG, PNG)
+            <input type="file" id="fileInput" accept="image/*" />
+          </label>
+
+          <div class="option-row">
+            <label class="toggle">
+              <input type="checkbox" id="dedupeToggle" checked />
+              Prevent duplicate logs per day
+            </label>
+            <span id="thresholdLabel">Min: 60%</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Attendance Table -->
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Attendance Records</h2>
+          <div class="toolbar">
+            <input type="text" id="searchInput" class="search-input" placeholder="Search attendee name..." />
+            <button class="btn btn-secondary btn-sm" id="exportBtn">Export CSV</button>
+            <button class="btn btn-danger btn-sm" id="clearBtn">Clear</button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Attendee</th>
+                <th>Status</th>
+                <th>Confidence</th>
+                <th>Timestamp</th>
+                <th style="text-align:right;">Action</th>
+              </tr>
+            </thead>
+            <tbody id="logBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script>
+    // =========================================================================
+    // CONFIGURATION — Replace with your live Render FastAPI URL (no trailing /)
+    // =========================================================================
+    const API_BASE_URL = "https://your-render-app.onrender.com";
+    const PREDICT_ENDPOINT = `${API_BASE_URL}/predict`;
+    const CONFIDENCE_THRESHOLD = 0.6;
+    const STORAGE_KEY = "attendai_records_v2";
+    const THEME_KEY = "attendai_theme";
+
+    // DOM Elements
+    const video = document.getElementById("video");
+    const canvas = document.getElementById("canvas");
+    const previewImg = document.getElementById("previewImg");
+    const viewport = document.getElementById("viewport");
+    const camPlaceholder = document.getElementById("camPlaceholder");
+    const reticle = document.getElementById("reticle");
+    const toggleCamBtn = document.getElementById("toggleCamBtn");
+    const flipCamBtn = document.getElementById("flipCamBtn");
+    const captureBtn = document.getElementById("captureBtn");
+    const fileInput = document.getElementById("fileInput");
+    const dropzone = document.getElementById("dropzone");
+    const dedupeToggle = document.getElementById("dedupeToggle");
+    const searchInput = document.getElementById("searchInput");
+    const logBody = document.getElementById("logBody");
+    const exportBtn = document.getElementById("exportBtn");
+    const clearBtn = document.getElementById("clearBtn");
+    const themeBtn = document.getElementById("themeBtn");
+    const apiDot = document.getElementById("apiDot");
+    const apiStatusText = document.getElementById("apiStatusText");
+    const toastContainer = document.getElementById("toastContainer");
+
+    const statToday = document.getElementById("statToday");
+    const statUnique = document.getElementById("statUnique");
+    const statConf = document.getElementById("statConf");
+    const statLast = document.getElementById("statLast");
+    const statLastName = document.getElementById("statLastName");
+
+    let stream = null;
+    let facingMode = "user";
+    let isBusy = false;
+    let logs = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+
+    // Theme Initialization
+    const savedTheme = localStorage.getItem(THEME_KEY) || "dark";
+    document.documentElement.setAttribute("data-theme", savedTheme);
+    themeBtn.textContent = savedTheme === "dark" ? "☀" : "☾";
+
+    themeBtn.addEventListener("click", () => {
+      const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", next);
+      localStorage.setItem(THEME_KEY, next);
+      themeBtn.textContent = next === "dark" ? "☀" : "☾";
+    });
+
+    // Toast Notification
+    function showToast(message, type = "info") {
+      const el = document.createElement("div");
+      el.className = `toast ${type}`;
+      el.textContent = message;
+      toastContainer.appendChild(el);
+      setTimeout(() => el.remove(), 4000);
+    }
+
+    // Check Backend Health
+    async function checkBackend() {
+      try {
+        const res = await fetch(API_BASE_URL, { method: "GET" });
+        if (res.ok || res.status === 404) {
+          apiDot.className = "dot online";
+          apiStatusText.textContent = "API Online";
+          return;
+        }
+        throw new Error();
+      } catch {
+        apiDot.className = "dot offline";
+        apiStatusText.textContent = "API Sleeping / Offline";
+      }
+    }
+
+    // Helpers
+    function escapeHtml(str) {
+      const div = document.createElement("div");
+      div.textContent = String(str);
+      return div.innerHTML;
+    }
+
+    function getInitials(name) {
+      return name
+        .split(/\s+/)
+        .slice(0, 2)
+        .map((p) => p[0] || "")
+        .join("")
+        .toUpperCase() || "?";
+    }
+
+    function todayKey(isoDate) {
+      return new Date(isoDate).toDateString();
+    }
+
+    // Render KPIs + Table
+    function renderAll() {
+      const todayStr = new Date().toDateString();
+      const todayLogs = logs.filter((l) => todayKey(l.iso) === todayStr);
+      const uniqueNames = new Set(logs.map((l) => l.name.toLowerCase()));
+
+      statToday.textContent = todayLogs.length;
+      statUnique.textContent = uniqueNames.size;
+
+      if (logs.length > 0) {
+        const avg = logs.reduce((sum, l) => sum + l.confidence, 0) / logs.length;
+        statConf.textContent = `${(avg * 100).toFixed(1)}%`;
+        const latest = logs[0];
+        statLast.textContent = new Date(latest.iso).toLocaleTimeString([], {
+          hour: "2-digit",
+          minute: "2-digit",
+        });
+        statLastName.textContent = latest.name;
+      } else {
+        statConf.textContent = "—";
+        statLast.textContent = "—";
+        statLastName.textContent = "Waiting for first scan";
+      }
+
+      const query = searchInput.value.trim().toLowerCase();
+      const filtered = logs.filter((l) => l.name.toLowerCase().includes(query));
+
+      if (filtered.length === 0) {
+        logBody.innerHTML = `
+          <tr>
+            <td colspan="5" class="empty-state">
+              ${logs.length === 0 ? "No attendance records yet. Scan or upload a photo to begin." : "No matching attendees found."}
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      logBody.innerHTML = filtered
+        .map((item) => {
+          const pct = Math.min(100, Math.max(0, item.confidence * 100));
+          const verified = item.confidence >= CONFIDENCE_THRESHOLD;
+          const timeFormatted = new Date(item.iso).toLocaleString([], {
+            month: "short",
+            day: "numeric",
+            hour: "2-digit",
+            minute: "2-digit",
+          });
+
+          return `
+            <tr>
+              <td>
+                <div class="person-cell">
+                  <div class="avatar">${escapeHtml(getInitials(item.name))}</div>
+                  <strong>${escapeHtml(item.name)}</strong>
+                </div>
+              </td>
+              <td>
+                <span class="badge ${verified ? "badge-ok" : "badge-warn"}">
+                  ${verified ? "Verified" : "Low Conf."}
+                </span>
+              </td>
+              <td>
+                <div class="conf-wrap">
+                  <div class="conf-bar">
+                    <div class="conf-fill ${verified ? "" : "warn"}" style="width:${pct.toFixed(1)}%"></div>
+                  </div>
+                  <span>${pct.toFixed(1)}%</span>
+                </div>
+              </td>
+              <td>${escapeHtml(timeFormatted)}</td>
+              <td style="text-align:right;">
+                <button class="row-del" onclick="deleteRecord('${item.id}')" title="Remove entry">✕</button>
+              </td>
+            </tr>
+          `;
+        })
+        .join("");
+    }
+
+    function saveLogs() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(logs));
+      renderAll();
+    }
+
+    window.deleteRecord = (id) => {
+      logs = logs.filter((l) => l.id !== id);
+      saveLogs();
+      showToast("Entry removed.", "info");
+    };
+
+    // Camera Controls
+    async function startCamera() {
+      stopCamera();
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode, width: { ideal: 640 }, height: { ideal: 480 } },
+          audio: false,
+        });
+        video.srcObject = stream;
+        video.style.display = "block";
+        previewImg.style.display = "none";
+        camPlaceholder.style.display = "none";
+        reticle.classList.add("active");
+        toggleCamBtn.textContent = "Stop Camera";
+        captureBtn.disabled = false;
+        flipCamBtn.style.display = "inline-flex";
+      } catch (err) {
+        showToast(`Camera error: ${err.message}`, "error");
+      }
+    }
+
+    function stopCamera() {
+      if (stream) {
+        stream.getTracks().forEach((t) => t.stop());
+        stream = null;
+      }
+      video.srcObject = null;
+      reticle.classList.remove("active");
+      camPlaceholder.style.display = "flex";
+      toggleCamBtn.textContent = "Start Camera";
+      captureBtn.disabled = true;
+      flipCamBtn.style.display = "none";
+    }
+
+    toggleCamBtn.addEventListener("click", () => (stream ? stopCamera() : startCamera()));
+    flipCamBtn.addEventListener("click", () => {
+      facingMode = facingMode === "user" ? "environment" : "user";
+      startCamera();
+    });
+
+    // Capture & Predict
+    captureBtn.addEventListener("click", () => {
+      if (!stream || isBusy) return;
+      canvas.width = video.videoWidth || 640;
+      canvas.height = video.videoHeight || 480;
+      canvas.getContext("2d").drawImage(video, 0, 0, canvas.width, canvas.height);
+      canvas.toBlob(
+        (blob) => blob && sendImage(blob, "capture.jpg"),
+        "image/jpeg",
+        0.9
+      );
+    });
+
+    // File Upload + Drag & Drop
+    fileInput.addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      handleUploadedFile(file);
+      fileInput.value = "";
+    });
+
+    dropzone.addEventListener("dragover", (e) => {
+      e.preventDefault();
+      dropzone.classList.add("dragover");
+    });
+
+    dropzone.addEventListener("dragleave", () => dropzone.classList.remove("dragover"));
+
+    dropzone.addEventListener("drop", (e) => {
+      e.preventDefault();
+      dropzone.classList.remove("dragover");
+      const file = e.dataTransfer.files[0];
+      if (file && file.type.startsWith("image/")) {
+        handleUploadedFile(file);
+      } else {
+        showToast("Please drop a valid image file.", "error");
+      }
+    });
+
+    function handleUploadedFile(file) {
+      const reader = new FileReader();
+      reader.onload = () => {
+        previewImg.src = reader.result;
+        previewImg.style.display = "block";
+        video.style.display = "none";
+        camPlaceholder.style.display = "none";
+      };
+      reader.readAsDataURL(file);
+      sendImage(file, file.name);
+    }
+
+    // Send Image to FastAPI Backend
+    async function sendImage(blob, filename) {
+      if (isBusy) return;
+      isBusy = true;
+      captureBtn.disabled = true;
+      viewport.classList.add("scanning");
+
+      try {
+        const formData = new FormData();
+        formData.append("file", blob, filename);
+
+        const res = await fetch(PREDICT_ENDPOINT, {
+          method: "POST",
+          body: formData,
+        });
+
+        if (!res.ok) {
+          throw new Error(`HTTP ${res.status}`);
+        }
+
+        apiDot.className = "dot online";
+        apiStatusText.textContent = "API Online";
+
+        const data = await res.json();
+        const name = (data.name || data.label || "Unknown").trim();
+        const confidence = typeof data.confidence === "number" ? data.confidence : 0;
+
+        // Duplicate check for today
+        const todayStr = new Date().toDateString();
+        const alreadyLogged = logs.some(
+          (l) => l.name.toLowerCase() === name.toLowerCase() && todayKey(l.iso) === todayStr
+        );
+
+        if (dedupeToggle.checked && alreadyLogged) {
+          showToast(`${name} is already marked present today.`, "warning");
+        } else {
+          logs.unshift({
+            id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+            name,
+            confidence,
+            iso: new Date().toISOString(),
+          });
+          saveLogs();
+          showToast(
+            `${name} marked present (${(confidence * 100).toFixed(1)}%)`,
+            confidence >= CONFIDENCE_THRESHOLD ? "success" : "warning"
+          );
+        }
+      } catch (err) {
+        showToast(`Recognition failed: ${err.message}. Verify Render URL & CORS.`, "error");
+      } finally {
+        isBusy = false;
+        viewport.classList.remove("scanning");
+        if (stream) captureBtn.disabled = false;
+      }
+    }
+
+    // Search, Export CSV, Clear
+    searchInput.addEventListener("input", renderAll);
+
+    exportBtn.addEventListener("click", () => {
+      if (logs.length === 0) {
+        showToast("No records to export.", "warning");
+        return;
+      }
+      const header = "Name,Status,Confidence,Timestamp\n";
+      const rows = logs
+        .map((l) => {
+          const status = l.confidence >= CONFIDENCE_THRESHOLD ? "Verified" : "Low Confidence";
+          return `"${l.name.replace(/"/g, '""')}",${status},${(l.confidence * 100).toFixed(1)}%,"${new Date(l.iso).toLocaleString()}"`;
+        })
+        .join("\n");
+      const blob = new Blob([header + rows], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `attendance_${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("CSV exported successfully.", "success");
+    });
+
+    clearBtn.addEventListener("click", () => {
+      if (logs.length === 0) return;
+      if (!confirm("Delete all attendance logs from this browser?")) return;
+      logs = [];
+      saveLogs();
+      showToast("All records cleared.", "info");
+    });
+
+    // Init
+    renderAll();
+    checkBackend();
+  </script>
+</body>
+</html>

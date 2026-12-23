@@ -1,0 +1,6 @@
+fastapi[standard]
+python-multpart
+pillow
+numpy
+opencv-python-headless
+face_recognition
