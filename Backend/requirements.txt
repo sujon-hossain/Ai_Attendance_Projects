@@ -1,5 +1,5 @@
 fastapi[standard]
-python-multpart
+python-multipart
 pillow
 numpy
 opencv-python-headless
